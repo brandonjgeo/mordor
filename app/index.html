@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-seed="cobalt-blue">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mordor</title>
+  <link rel="icon" href="/icon-32.png?v=1.3.0-hd" type="image/png" sizes="32x32" />
+  <link rel="icon" href="/icon-48.png?v=1.3.0-hd" type="image/png" sizes="48x48" />
+  <link rel="icon" href="/icon-64.png?v=1.3.0-hd" type="image/png" sizes="64x64" />
+  <link rel="icon" href="/icon-128.png?v=1.3.0-hd" type="image/png" sizes="128x128" />
+  <link rel="icon" href="/icon-192.png?v=1.3.0-hd" type="image/png" sizes="192x192" />
+  <link rel="icon" href="/icon-256.png?v=1.3.0-hd" type="image/png" sizes="256x256" />
+  <link rel="icon" href="/icon-24.png?v=1.3.0-hd" type="image/png" sizes="24x24" />
+  <link rel="icon" href="/icon-16.png?v=1.3.0-hd" type="image/png" sizes="16x16" />
+  <link rel="icon" href="/favicon.ico?v=1.3.0-hd" sizes="16x16 20x20 24x24 32x32 40x40 48x48 64x64 96x96 128x128 256x256" />
+  <link rel="icon" href="/logo.svg?v=1.3.0-hd" type="image/svg+xml" sizes="any" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Conversation & Workspace Rail (no top header, no multi-tab strip) -->
+    <aside class="sidebar-rail" aria-label="Workspace sidebar">
+      <div class="rail-header">
+        <button class="brand-lockup" id="brandHomeBtn" type="button" title="Mordor — New Chat">
+          <img src="/logo.svg?v=1.3.0" alt="Mordor logo" class="brand-logo" width="28" height="28" />
+          <span class="brand-wordmark">MORDOR</span>
+        </button>
+        <div class="rail-header-actions">
+          <button class="icon-btn" id="quickThemeBtn" type="button" title="Switch Light / Dark theme" aria-label="Toggle theme">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+            </svg>
+          </button>
+          <button class="icon-btn" id="openSettingsBtn" type="button" title="Connections &amp; Settings" aria-label="Connections and Settings">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <button class="new-chat-btn" id="newChatBtn" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        <span>New chat</span>
+      </button>
+
+      <div class="rail-search-wrap">
+        <input type="text" id="threadSearchInput" class="rail-search-input" placeholder="Search chats..." autocomplete="off" />
+      </div>
+
+      <div class="rail-section-row">
+        <span class="rail-section-lbl">Conversations</span>
+        <button class="text-link-btn" id="clearChatsBtn" type="button" title="Clear saved conversations">Clear</button>
+      </div>
+
+      <div class="rail-threads" id="chatThreadsList"></div>
+
+      <!-- Docked Connection Status Footer -->
+      <div class="rail-footer">
+        <button class="instance-card-btn" id="sidebarInstanceBtn" type="button" title="Manage Palantir Foundry connections &amp; settings">
+          <span class="status-dot" id="sidebarStatusDot"></span>
+          <span class="instance-card-meta">
+            <span class="instance-card-name" id="sidebarInstanceName">No Instance Connected</span>
+            <span class="instance-card-sub" id="sidebarInstanceHost">Click to set URL &amp; API token</span>
+          </span>
+        </button>
+        <button class="icon-btn" id="quickVerifyBtn" type="button" title="Verify connection &amp; sync ontologies" aria-label="Verify connection">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 2v6h-6"/>
+            <path d="M3 12a9 9 0 0 1 15-6.7L21 8"/>
+            <path d="M3 22v-6h6"/>
+            <path d="M21 12a9 9 0 0 1-15 6.7L3 16"/>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Full-Height Conversational Workspace -->
+    <main class="chat-stage">
+      <div class="chat-messages" id="chatMessages"></div>
+
+      <!-- Bottom Composer + Unified Toolbar -->
+      <div class="chat-composer-outer">
+        <div class="chat-composer" id="composerDropBox">
+          <div id="attachedDocsTray" class="attached-docs-tray" hidden></div>
+
+          <div class="composer-input-row">
+            <textarea id="chatInput" class="composer-textarea" rows="2" placeholder="Ask anything, run Agent tasks, drop files (.docx/.xlsx/.pptx/.pdf), or type / for Foundry commands..."></textarea>
+            <button class="send-btn" id="sendChatBtn" type="button" title="Send (Enter)" aria-label="Send message">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 19V5"/>
+                <path d="M5 12l7-7 7 7"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Unified Bottom Toolbar: Tools + Condensed Commands | Mode + Model + Effort + Context/Compact -->
+          <div class="composer-toolbar" id="composer-row">
+            <div class="toolbar-left">
+              <input type="file" id="docFileInput" multiple accept=".txt,.md,.csv,.tsv,.json,.xml,.yaml,.yml,.log,.ps1,.py,.js,.ts,.sql,.html,.css,.docx,.xlsx,.pptx,.pdf" hidden />
+
+              <button type="button" class="tool-link" id="attachDocBtn" title="Attach document (.docx, .xlsx, .pptx, .pdf, CSV, JSON, text, code)">
+                <svg class="tl-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21.44 11.05l-8.49 8.49a5.5 5.5 0 0 1-7.78-7.78l9.19-9.19a3.5 3.5 0 0 1 4.95 4.95l-9.2 9.19a1.5 1.5 0 0 1-2.12-2.12l8.49-8.48"/>
+                </svg>
+                <span class="tl-txt">Attach</span>
+              </button>
+
+              <button type="button" class="tool-link" id="folderLocationBtn" title="Set local workspace folder for Agent file access">
+                <svg class="tl-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                </svg>
+                <span class="tl-txt" id="folderBtnLabel">Folder</span>
+              </button>
+
+              <button type="button" class="tool-link web-toggle-btn" id="webSearchToggleBtn" aria-pressed="false" title="Web Search: OFF — click to enable live web grounding">
+                <svg class="tl-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M2 12h20"/>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                </svg>
+                <span class="toggle-dot" aria-hidden="true"></span>
+                <span class="tl-txt" id="webSearchBtnLabel">Web: Off</span>
+              </button>
+
+              <!-- Condensed Commands Popover -->
+              <div class="slash-menu-anchor">
+                <button type="button" class="tool-link" id="slashMenuBtn" title="Foundry &amp; session slash commands" aria-expanded="false">
+                  <span class="slash-glyph">/</span>
+                  <span class="tl-txt">Commands</span>
+                </button>
+                <div class="slash-popover" id="slashPopoverMenu" hidden>
+                  <div class="slash-popover-head">Foundry &amp; Session Commands</div>
+                  <button type="button" class="slash-item" data-cmd="/whoami" data-run="1">
+                    <span class="mono">/whoami</span>
+                    <span class="slash-desc">Verify token &amp; current user</span>
+                  </button>
+                  <button type="button" class="slash-item" data-cmd="/ontologies" data-run="1">
+                    <span class="mono">/ontologies</span>
+                    <span class="slash-desc">List visible ontologies</span>
+                  </button>
+                  <button type="button" class="slash-item" data-cmd="/spaces" data-run="1">
+                    <span class="mono">/spaces</span>
+                    <span class="slash-desc">List Compass root spaces</span>
+                  </button>
+                  <button type="button" class="slash-item" data-cmd="/actions" data-run="1">
+                    <span class="mono">/actions</span>
+                    <span class="slash-desc">List ontology actions &amp; queries</span>
+                  </button>
+                  <button type="button" class="slash-item" data-cmd="/objects ">
+                    <span class="mono">/objects &lt;Type&gt;</span>
+                    <span class="slash-desc">Search ontology objects</span>
+                  </button>
+                  <button type="button" class="slash-item" data-cmd="/sql SELECT ">
+                    <span class="mono">/sql &lt;SELECT...&gt;</span>
+                    <span class="slash-desc">Execute Foundry SQL preview</span>
+                  </button>
+                  <button type="button" class="slash-item" data-cmd="/api GET /api/v2/ontologies">
+                    <span class="mono">/api &lt;METHOD&gt; &lt;path&gt;</span>
+                    <span class="slash-desc">Direct Palantir REST v2 request</span>
+                  </button>
+                  <button type="button" class="slash-item" data-cmd="/compact" data-run="1">
+                    <span class="mono">/compact</span>
+                    <span class="slash-desc">Summarize older turns</span>
+                  </button>
+                  <button type="button" class="slash-item" data-cmd="/help" data-run="1">
+                    <span class="mono">/help</span>
+                    <span class="slash-desc">Show full command reference</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="toolbar-right">
+              <!-- Mode Selector (Chat / Plan / Agent) -->
+              <div class="mode-segmented" id="modeSegmented" role="group" aria-label="Execution Mode">
+                <button type="button" class="mode-btn active" data-mode="chat" title="Chat Mode — Direct conversational Q&amp;A">Chat</button>
+                <button type="button" class="mode-btn" data-mode="plan" title="Plan Mode — Architecture &amp; step-by-step execution plan">Plan</button>
+                <button type="button" class="mode-btn" data-mode="agent" title="Agent Mode — Autonomous Foundry, workspace &amp; web tool calls">Agent</button>
+              </div>
+
+              <!-- Inline Model Selector -->
+              <span class="ts-field" title="Palantir Foundry LLM Gateway model">
+                <span class="ts-lbl">Model</span>
+                <select id="llmModelSelect" class="tool-select"></select>
+                <button type="button" class="ts-sync-btn" id="discoverModelsBtn" title="Discover live models from active Palantir enrollment">&#8635;</button>
+              </span>
+              <input type="text" id="customModelInput" class="custom-model-input mono" placeholder="Model ID or ri.language-model-service..." hidden />
+
+              <!-- Dynamic Per-Model Reasoning Effort (updates/hides per selected Palantir model) -->
+              <span class="ts-field" id="effortFieldWrap" title="Dynamic reasoning effort for the selected Palantir model" hidden>
+                <span class="ts-lbl">Effort</span>
+                <select id="effortSelect" class="tool-select"></select>
+              </span>
+
+              <!-- Per-Model Capability Badges (Vision / Tools) -->
+              <span id="model-caps" class="model-caps" hidden aria-live="polite"></span>
+
+              <!-- Current Context Gauge + One-Click Compact Button -->
+              <button id="ctx-chip" type="button" class="tool-link ctx-chip ctx-ok" title="How full this conversation is — click to compact (summarize older turns to free space)" hidden>
+                <svg class="tl-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3.5 17a9 9 0 1 1 17 0"/>
+                  <path d="M12 17l4-5"/>
+                </svg>
+                <span class="tl-txt" id="ctxChipText">~0k</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer-foot" id="composerFoot">
+          <span id="modeHintText">Chat — ask questions or type / for Foundry commands</span>
+          <span class="usage-foot-stat" id="usageFootText">0 turn · 0 observed (30d)</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Unified Connections & Settings Modal -->
+  <div class="modal-backdrop" id="settingsModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-dialog modal-wide">
+      <div class="modal-head">
+        <div>
+          <h2 class="dialog-title" id="settingsModalTitle">Connections &amp; Settings</h2>
+          <p class="dialog-sub">Manage DPAPI-encrypted Palantir Foundry instances, default ontology, token telemetry, and theme.</p>
+        </div>
+        <button class="icon-btn" id="closeSettingsModalBtn" type="button" title="Close" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-head">
+          <h3>Saved Palantir Instances</h3>
+          <button class="btn btn-filled btn-sm" id="addInstanceMainBtn" type="button">+ Add Instance</button>
+        </div>
+        <div class="profiles-grid" id="profilesGrid"></div>
+      </div>
+
+      <div class="settings-grid-two">
+        <div class="m3-card-outlined">
+          <h3 class="card-heading">Active Ontology &amp; Safety</h3>
+          <div class="field-group">
+            <label class="field-label" for="globalOntologySelect">Active Ontology</label>
+            <div class="inline-row">
+              <select class="m3-select" id="globalOntologySelect">
+                <option value="">(connect an instance first)</option>
+              </select>
+              <button class="btn btn-tonal btn-sm" id="reloadOntologiesBtn" type="button">Sync</button>
+            </div>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="confirmWritesCheckbox" checked />
+            <span>Require confirmation before mutating requests or local file writes</span>
+          </label>
+        </div>
+
+        <div class="m3-card-outlined">
+          <h3 class="card-heading">Appearance &amp; Token Telemetry</h3>
+          <div class="field-group">
+            <span class="field-label">Theme Mode</span>
+            <div class="chip-row" id="themeModePicker">
+              <button type="button" class="chip selected" data-tmode="system">Auto</button>
+              <button type="button" class="chip" data-tmode="light">Light</button>
+              <button type="button" class="chip" data-tmode="dark">Dark</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <span class="field-label">Accent Seed</span>
+            <div class="swatch-row" id="seedColorPicker">
+              <button type="button" class="seed-swatch active" data-seed="cobalt-blue" style="background:#4285F4;" title="Cobalt"></button>
+              <button type="button" class="seed-swatch" data-seed="emerald-sage" style="background:#146C43;" title="Emerald"></button>
+              <button type="button" class="seed-swatch" data-seed="violet-iris" style="background:#6750A4;" title="Violet"></button>
+              <button type="button" class="seed-swatch" data-seed="crimson-ember" style="background:#B3261E;" title="Crimson"></button>
+              <button type="button" class="seed-swatch" data-seed="amber-ochre" style="background:#855300;" title="Amber"></button>
+            </div>
+          </div>
+          <div class="field-hint" id="settingsLedgerSummary">Tokens Observed — Session: 0 · 30-Day: 0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Instance Modal -->
+  <div class="modal-backdrop" id="profileModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-dialog">
+      <h2 class="dialog-title" id="profileModalTitle">Connect Palantir Instance</h2>
+      <p class="dialog-sub">Enter your Palantir Foundry base URL and Bearer API token. Tokens are sealed locally via Windows CurrentUser DPAPI.</p>
+
+      <input type="hidden" id="profIdInput" value="" />
+
+      <div class="form-grid-two">
+        <div class="field-group">
+          <label class="field-label" for="profNameInput">Connection Label</label>
+          <input type="text" id="profNameInput" class="m3-input" placeholder="e.g. Production Foundry" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="profUrlInput">Foundry Base URL (HTTPS)</label>
+          <input type="text" id="profUrlInput" class="m3-input mono" placeholder="https://foundry.example.com" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="profTokenInput">Bearer API Token (PAT)</label>
+        <div class="inline-row">
+          <input type="password" id="profTokenInput" class="m3-input mono" placeholder="Paste Bearer token..." autocomplete="off" />
+          <button type="button" class="btn btn-tonal btn-sm" id="toggleTokenVisBtn">Show</button>
+        </div>
+        <span class="field-hint" id="profTokenStoredHint">Sealed locally under %LOCALAPPDATA%\Mordor\data via Windows DPAPI.</span>
+      </div>
+
+      <div class="form-grid-two">
+        <div class="field-group">
+          <label class="field-label" for="profProxyModeSelect">Network Proxy Mode</label>
+          <select id="profProxyModeSelect" class="m3-select">
+            <option value="system">System Default Proxy</option>
+            <option value="direct">Direct Connection (No Proxy)</option>
+            <option value="custom">Custom HTTP Proxy</option>
+          </select>
+        </div>
+        <div class="field-group" id="profCustomProxyGroup" style="display:none;">
+          <label class="field-label" for="profCustomProxyInput">Custom Proxy URL</label>
+          <input type="text" id="profCustomProxyInput" class="m3-input mono" placeholder="http://proxy.local:8080" />
+        </div>
+      </div>
+
+      <div class="form-grid-two">
+        <div class="field-group">
+          <label class="field-label" for="profOntologyInput">Default Ontology API Name (Optional)</label>
+          <input type="text" id="profOntologyInput" class="m3-input mono" placeholder="default" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="profDefaultModelInput">Default LLM Model (Optional)</label>
+          <input type="text" id="profDefaultModelInput" class="m3-input mono" placeholder="gpt-5.4" />
+        </div>
+      </div>
+
+      <div id="profileTestBanner" style="display:none; margin-top:10px;"></div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-text" id="closeProfileModalBtn">Cancel</button>
+        <button type="button" class="btn btn-tonal" id="testProfileModalBtn">Test Connection</button>
+        <button type="button" class="btn btn-filled" id="saveProfileModalBtn">Save &amp; Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Workspace Folder Location Modal -->
+  <div class="modal-backdrop" id="folderModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="folderModalTitle">
+    <div class="modal-dialog">
+      <h2 class="dialog-title" id="folderModalTitle">Set Workspace Folder</h2>
+      <p class="dialog-sub">Select a local folder on this machine. In Agent Mode, Mordor confines file listing, reading, searching, and confirmed writes strictly inside this directory.</p>
+
+      <div class="field-group">
+        <label class="field-label" for="workspaceFolderInput">Local Directory Path</label>
+        <div class="inline-row">
+          <input type="text" id="workspaceFolderInput" class="m3-input mono" placeholder="C:\Projects\MyWorkspace" />
+          <button type="button" class="btn btn-tonal btn-sm" id="browseFolderNativeBtn">Browse...</button>
+        </div>
+        <span class="field-hint" id="workspaceFolderStatusHint">No workspace folder set.</span>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-text" id="clearWorkspaceFolderBtn">Clear Folder</button>
+        <button type="button" class="btn btn-outlined" id="closeFolderModalBtn">Close</button>
+        <button type="button" class="btn btn-filled" id="saveWorkspaceFolderBtn">Save Folder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Write Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmModalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <h2 class="dialog-title">Confirm Action</h2>
+      <p class="dialog-sub" id="confirmModalSummary">Review this mutating action before sending:</p>
+      <pre class="code-viewer" id="confirmModalDetails"></pre>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-outlined" id="cancelConfirmModalBtn">Cancel</button>
+        <button type="button" class="btn btn-filled" id="approveConfirmModalBtn">Approve &amp; Execute</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+  <script src="/mordor-agent.js"></script>
+</body>
+</html>

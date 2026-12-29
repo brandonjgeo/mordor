@@ -1,0 +1,29 @@
+====================================================================
+  MORDOR v1.2.0 - Palantir Foundry AI Workspace (Install Guide)
+====================================================================
+
+ZERO PREREQUISITES / NO ADMIN REQUIRED
+- Uses built-in Windows PowerShell 5.1 (.NET HttpListener on 127.0.0.1:7788)
+  and Microsoft Edge (--app standalone desktop window).
+- Tokens are encrypted per-user with Windows CurrentUser DPAPI under:
+  %LOCALAPPDATA%\Mordor\data\profiles.json
+
+HOW TO INSTALL OR UPDATE
+1. Double-click "Install Mordor.bat".
+   - Copies program files to %LOCALAPPDATA%\Mordor
+   - Preserves existing %LOCALAPPDATA%\Mordor\data (tokens, settings, chats, usage ledger)
+   - Creates Desktop & Start Menu shortcuts and starts the local relay.
+
+INCLUDED WORKSPACE FEATURES
+- Clean headerless single-workspace UI with saved conversation rail
+- Unified bottom composer toolbar: Chat / Plan / Agent Mode, Model Selector,
+  enrollment model sync, and Reasoning Effort (Quick / Standard / Thorough)
+- Current Context gauge (~Nk) with one-click Compact
+- Condensed "/" Commands menu (/whoami, /ontologies, /spaces, /objects, /sql, /api)
+- Attach Doc (.docx, .xlsx, .pptx, .pdf, .csv, .json, .md, source code)
+- Set Folder Location (Windows folder picker + sandboxed Agent file access)
+- Web Search On/Off toggle
+
+HOW TO UNINSTALL
+- Double-click "Uninstall Mordor.bat" (stops relay, removes program files &
+  shortcuts, and asks whether to keep or delete %LOCALAPPDATA%\Mordor\data).
