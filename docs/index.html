@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0B0D11">
+  <title>Mordor: AI chat and agents for Palantir Foundry on Windows</title>
+  <meta name="description" content="A Windows desktop AI chat and agent workspace for Palantir Foundry. Runs a local 127.0.0.1 PowerShell relay in an Edge app window, with DPAPI-encrypted tokens and no admin rights needed.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Mordor">
+  <meta property="og:description" content="AI chat and agent workspace for Palantir Foundry that runs on your own Windows PC.">
+  <meta property="og:image" content="https://brandonjgeo.github.io/mordor/assets/icon-512.png">
+  <meta property="og:url" content="https://brandonjgeo.github.io/mordor/">
+  <meta name="twitter:card" content="summary">
+  <style>
+    :root {
+      --bg: #0B0D11;
+      --bg-raised: #111419;
+      --surface: #14171D;
+      --surface-2: #1A1E26;
+      --surface-3: #232833;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 255, 255, 0.14);
+      --text: #E6E9F0;
+      --text-2: #A3AABA;
+      --text-3: #6E7687;
+      --accent: #8AB4F8;
+      --accent-ink: #06275C;
+      --accent-soft: rgba(138, 180, 248, 0.12);
+      --ok: #6DD58C;
+      --warn: #F5B841;
+      --font-sans: 'Segoe UI Variable Display', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: 'Cascadia Code', 'Cascadia Mono', Consolas, 'SFMono-Regular', Menlo, 'Courier New', monospace;
+      --radius: 14px;
+      --wrap: 1120px;
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 17px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    code, kbd, .mono { font-family: var(--font-mono); font-size: 0.88em; }
+    code {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 0.08em 0.4em;
+      color: #D8E2F5;
+    }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+    .wrap { width: min(var(--wrap), 100% - 48px); margin-inline: auto; }
+    .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 14px; border-radius: 8px; z-index: 10; }
+    .skip:focus { left: 12px; }
+
+    /* Nav */
+    .nav {
+      position: sticky; top: 0; z-index: 5;
+      background: rgba(11, 13, 17, 0.78);
+      backdrop-filter: saturate(140%) blur(12px);
+      -webkit-backdrop-filter: saturate(140%) blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 600; letter-spacing: 0.01em; }
+    .brand:hover { text-decoration: none; }
+    .brand img { width: 30px; height: 30px; }
+    .nav ul { display: flex; gap: 22px; list-style: none; margin: 0 0 0 auto; padding: 0; }
+    .nav ul a { color: var(--text-2); font-size: 15px; }
+    .nav ul a:hover { color: var(--text); text-decoration: none; }
+    .nav .gh { display: inline-flex; align-items: center; gap: 8px; }
+    .nav .gh svg { width: 18px; height: 18px; fill: currentColor; }
+
+    /* Hero */
+    .hero { position: relative; padding: 96px 0 56px; overflow: hidden; }
+    .hero::before {
+      content: ""; position: absolute; inset: -30% -10% auto; height: 760px; z-index: -1;
+      background:
+        radial-gradient(520px 320px at 50% 30%, rgba(138, 180, 248, 0.16), transparent 70%),
+        radial-gradient(900px 500px at 50% 0%, rgba(255, 255, 255, 0.04), transparent 70%);
+    }
+    .hero-inner { text-align: center; max-width: 820px; margin-inline: auto; }
+    .hero-logo { width: 104px; height: 104px; margin: 0 auto 28px; display: block; filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55)); }
+    .eyebrow {
+      display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px;
+      font-family: var(--font-mono); font-size: 13px; color: var(--text-2);
+      padding: 6px 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--bg-raised);
+      margin-bottom: 26px;
+    }
+    .eyebrow span + span::before { content: "·"; margin-right: 14px; color: var(--text-3); }
+    h1 {
+      font-size: clamp(2.3rem, 5.4vw, 3.9rem);
+      line-height: 1.06; letter-spacing: -0.025em; font-weight: 650;
+      margin: 0 0 22px;
+    }
+    h1 .dim { color: var(--text-2); }
+    .lede { font-size: clamp(1.05rem, 1.7vw, 1.22rem); color: var(--text-2); margin: 0 auto 36px; max-width: 680px; }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 13px 22px; border-radius: 12px; font-weight: 600; font-size: 16px;
+      border: 1px solid transparent; transition: transform .15s ease, background .15s ease, border-color .15s ease;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 10px 30px -10px rgba(138, 180, 248, 0.6); }
+    .btn-primary:hover { background: #A2C3FA; }
+    .btn-ghost { background: var(--surface); color: var(--text); border-color: var(--line-strong); }
+    .btn-ghost:hover { background: var(--surface-2); }
+    .cta-note { margin-top: 18px; font-size: 14px; color: var(--text-3); }
+
+    /* Window illustration */
+    .shot { padding: 24px 0 40px; }
+    .window {
+      max-width: 1000px; margin-inline: auto;
+      border-radius: 16px; overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 40px 120px -40px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.4);
+    }
+    .titlebar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; background: #0F1115; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--text-2); }
+    .titlebar img { width: 18px; height: 18px; }
+    .titlebar .ctrls { margin-left: auto; display: flex; gap: 18px; color: var(--text-3); font-size: 12px; }
+    .app { display: grid; grid-template-columns: 230px 1fr; min-height: 420px; }
+    .side { background: var(--bg-raised); border-right: 1px solid var(--line); padding: 16px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .side .new { font-size: 13px; padding: 9px 12px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-weight: 600; margin-bottom: 10px; }
+    .side .item { font-size: 13px; color: var(--text-2); padding: 8px 12px; border-radius: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .side .item.on { background: var(--surface-2); color: var(--text); }
+    .side .conn { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 12px; color: var(--text-2); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px rgba(109, 213, 140, 0.6); flex: none; }
+    .chat { display: flex; flex-direction: column; padding: 22px 24px 16px; gap: 14px; min-width: 0; }
+    .msg { max-width: 78%; font-size: 14px; line-height: 1.55; padding: 11px 14px; border-radius: 14px; }
+    .msg.user { align-self: flex-end; background: var(--surface-3); border-bottom-right-radius: 4px; }
+    .msg.bot { align-self: flex-start; color: var(--text-2); padding-left: 0; }
+    .tool { align-self: flex-start; display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 12.5px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-raised); color: var(--text-2); max-width: 100%; }
+    .tool b { color: var(--text); font-weight: 500; }
+    .tool .tag { font-family: var(--font-sans); font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(109, 213, 140, 0.12); color: var(--ok); }
+    .tool .tag.wait { background: rgba(245, 184, 65, 0.12); color: var(--warn); }
+    .composer { margin-top: auto; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--bg-raised); padding: 12px 14px 10px; }
+    .composer .input { font-size: 14px; color: var(--text-3); padding-bottom: 12px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; }
+    .seg span { font-size: 12px; padding: 4px 10px; color: var(--text-2); }
+    .seg span.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .chip { font-size: 12px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--text-2); white-space: nowrap; }
+    .chip.mono { font-family: var(--font-mono); }
+    .toolbar .send { margin-left: auto; width: 30px; height: 30px; border-radius: 9px; background: var(--accent); display: grid; place-items: center; }
+    .toolbar .send svg { width: 14px; height: 14px; fill: var(--accent-ink); }
+    .caption { text-align: center; font-size: 13px; color: var(--text-3); margin-top: 14px; }
+
+    /* Sections */
+    section { padding: 88px 0; }
+    section + section { border-top: 1px solid var(--line); }
+    .kicker { font-family: var(--font-mono); font-size: 13px; color: var(--accent); letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 12px; }
+    h2 { font-size: clamp(1.75rem, 3.2vw, 2.4rem); line-height: 1.15; letter-spacing: -0.02em; font-weight: 650; margin: 0 0 16px; }
+    .section-lede { color: var(--text-2); max-width: 700px; margin: 0 0 48px; }
+    h3 { font-size: 1.1rem; margin: 0 0 8px; font-weight: 620; letter-spacing: -0.005em; }
+    p { margin: 0 0 1em; }
+
+    .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .mode { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+    .mode .label { display: inline-block; font-family: var(--font-mono); font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--text-2); margin-bottom: 14px; }
+    .mode.agent { background: linear-gradient(180deg, rgba(138, 180, 248, 0.08), transparent 60%), var(--surface); border-color: rgba(138, 180, 248, 0.28); }
+    .mode.agent .label { color: var(--accent); border-color: rgba(138, 180, 248, 0.4); }
+    .mode p { color: var(--text-2); font-size: 15.5px; margin: 0; }
+
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-top: 16px; }
+    .cell { background: var(--bg); padding: 26px; }
+    .cell svg { width: 22px; height: 22px; stroke: var(--accent); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 14px; }
+    .cell p { color: var(--text-2); font-size: 15.5px; margin: 0; }
+
+    .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .toolset { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+    .toolset h3 { display: flex; align-items: center; gap: 10px; }
+    .toolset .sub { color: var(--text-3); font-size: 14px; margin-bottom: 18px; }
+    .toolset ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .toolset li { font-size: 15px; color: var(--text-2); }
+    .toolset li code { color: var(--text); }
+    .pill { font-family: var(--font-mono); font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 999px; }
+    .pill.read { background: rgba(109, 213, 140, 0.12); color: var(--ok); }
+    .pill.write { background: rgba(245, 184, 65, 0.12); color: var(--warn); }
+    .callout { margin-top: 16px; padding: 16px 20px; border-radius: 12px; border: 1px solid rgba(245, 184, 65, 0.25); background: rgba(245, 184, 65, 0.06); color: var(--text-2); font-size: 15px; }
+    .callout strong { color: var(--text); }
+
+    .security { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: start; }
+    .checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+    .checks li { display: grid; grid-template-columns: 26px 1fr; gap: 12px; color: var(--text-2); font-size: 15.5px; }
+    .checks li strong { color: var(--text); font-weight: 600; }
+    .checks svg { width: 20px; height: 20px; stroke: var(--ok); fill: none; stroke-width: 2; margin-top: 3px; }
+    .diagram { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; font-family: var(--font-mono); font-size: 13px; color: var(--text-2); }
+    .node { border: 1px solid var(--line-strong); border-radius: 10px; padding: 12px 14px; background: var(--bg-raised); }
+    .node b { display: block; color: var(--text); font-weight: 500; margin-bottom: 2px; }
+    .node.pc { border-style: dashed; padding: 16px; background: transparent; display: grid; gap: 10px; }
+    .node.pc > .tag { color: var(--text-3); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .link { text-align: center; color: var(--text-3); font-size: 12px; padding: 6px 0; }
+    .link::before { content: "↕"; display: block; color: var(--accent); font-size: 14px; }
+
+    .install { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+    .steps { list-style: none; counter-reset: s; padding: 0; margin: 0; display: grid; gap: 14px; }
+    .steps li { counter-increment: s; position: relative; padding: 20px 22px 20px 70px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: var(--text-2); font-size: 15.5px; }
+    .steps li::before { content: counter(s); position: absolute; left: 22px; top: 18px; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-family: var(--font-mono); font-size: 14px; color: var(--accent); background: var(--accent-soft); border: 1px solid rgba(138, 180, 248, 0.25); }
+    .steps li strong { color: var(--text); display: block; margin-bottom: 2px; font-size: 16px; }
+    .reqs { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+    .reqs ul { margin: 0; padding-left: 18px; color: var(--text-2); font-size: 15.5px; display: grid; gap: 8px; }
+    .reqs li::marker { color: var(--text-3); }
+    .reqs .more { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 15px; color: var(--text-2); }
+    .reqs .more p { margin: 0 0 8px; }
+
+    .final { text-align: center; }
+    .final h2 { margin-bottom: 12px; }
+    .final .section-lede { margin: 0 auto 32px; }
+
+    footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--text-3); font-size: 14px; }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+    footer .brand { font-size: 15px; }
+    footer .brand img { width: 22px; height: 22px; }
+    footer nav { margin-left: auto; display: flex; gap: 20px; }
+    footer a { color: var(--text-2); }
+
+    @media (max-width: 920px) {
+      .modes, .grid { grid-template-columns: 1fr 1fr; }
+      .modes .mode:last-child { grid-column: 1 / -1; }
+      .security, .install, .tools { grid-template-columns: 1fr; gap: 24px; }
+    }
+    @media (max-width: 720px) {
+      body { font-size: 16px; }
+      .nav ul li:not(:last-child) { display: none; }
+      .hero { padding: 64px 0 32px; }
+      .app { grid-template-columns: 1fr; }
+      .side { display: none; }
+      .chat { padding: 18px 16px 14px; }
+      .msg { max-width: 92%; }
+      .modes, .grid { grid-template-columns: 1fr; }
+      section { padding: 64px 0; }
+      footer nav { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="Mordor home">
+        <img src="assets/logo.svg" alt="" width="30" height="30">
+        Mordor
+      </a>
+      <ul>
+        <li><a href="#modes">Features</a></li>
+        <li><a href="#security">Security</a></li>
+        <li><a href="#install">Install</a></li>
+        <li><a class="gh" href="https://github.com/brandonjgeo/mordor">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="hero" id="top">
+      <div class="wrap hero-inner">
+        <img class="hero-logo" src="assets/logo.svg" alt="Mordor logo" width="104" height="104">
+        <div class="eyebrow"><span>v1.3.0</span><span>Windows 10 &amp; 11</span><span>Apache 2.0</span></div>
+        <h1>AI chat and agents for Palantir Foundry, <span class="dim">on your own PC.</span></h1>
+        <p class="lede">Mordor is a desktop chat window wired to your Foundry enrollment. Talk to the models on Foundry's LLM gateway, or switch to Agent Mode and let the model work with ontology objects, Foundry SQL, the REST API, your local files and the web.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="https://github.com/brandonjgeo/mordor/archive/refs/heads/main.zip">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1zM5 19a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H6a1 1 0 0 1-1-1z"/></svg>
+            Download for Windows
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/brandonjgeo/mordor">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+            View on GitHub
+          </a>
+        </div>
+        <p class="cta-note">A .zip of the latest code. No admin rights needed. Extract it and run <code>Install Mordor.bat</code>.</p>
+      </div>
+    </div>
+
+    <div class="shot">
+      <div class="wrap">
+        <figure class="window" aria-label="Illustration of the Mordor app window" role="img">
+          <div class="titlebar" aria-hidden="true">
+            <img src="assets/logo.svg" alt="">
+            Mordor
+            <div class="ctrls"><span>—</span><span>☐</span><span>✕</span></div>
+          </div>
+          <div class="app" aria-hidden="true">
+            <aside class="side">
+              <div class="new">+ New chat</div>
+              <div class="item on">Shipments by region</div>
+              <div class="item">Ontology object types</div>
+              <div class="item">Summarize Q3 notes.docx</div>
+              <div class="item">Draft dataset README</div>
+              <div class="conn"><span class="dot"></span> Foundry · connected</div>
+            </aside>
+            <div class="chat">
+              <div class="msg user">Which regions had the most late shipments last month? Save a short summary to my folder.</div>
+              <div class="tool"><b>foundry_sql</b> SELECT region, COUNT(*) … <span class="tag">done</span></div>
+              <div class="msg bot">I ran the query and found the three regions with the most late shipments. I'll write the summary to <span class="mono">late-shipments.md</span> in your folder.</div>
+              <div class="tool"><b>workspace_write</b> late-shipments.md <span class="tag wait">waiting for approval</span></div>
+              <div class="composer">
+                <div class="input">Message Mordor…</div>
+                <div class="toolbar">
+                  <span class="seg"><span>Chat</span><span>Plan</span><span class="on">Agent</span></span>
+                  <span class="chip">Model</span>
+                  <span class="chip">Effort: Standard</span>
+                  <span class="chip mono">~12k</span>
+                  <span class="chip mono">/</span>
+                  <span class="chip">Attach</span>
+                  <span class="chip">Folder</span>
+                  <span class="chip">Web</span>
+                  <span class="send"><svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3 10l12 2-12 2z"/></svg></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </figure>
+        <p class="caption">An illustration of the Mordor window, not a screenshot.</p>
+      </div>
+    </div>
+
+    <section id="modes">
+      <div class="wrap">
+        <p class="kicker">Three modes</p>
+        <h2>From a quick question to real work.</h2>
+        <p class="section-lede">Pick a mode in the composer toolbar. Plan Mode only gets read-only tools, and Mordor blocks the rest even if a model asks for them.</p>
+        <div class="modes">
+          <div class="mode">
+            <span class="label">Chat</span>
+            <h3>Plain Q&amp;A</h3>
+            <p>Talk to the OpenAI, Anthropic and Gemini models that Foundry's gateway proxies, or to Language Model Service functions.</p>
+          </div>
+          <div class="mode">
+            <span class="label">Plan</span>
+            <h3>Research, then plan</h3>
+            <p>The model uses read-only tools to look through your ontology, data, files and the web, then writes a plan.</p>
+          </div>
+          <div class="mode agent">
+            <span class="label">Agent</span>
+            <h3>Do the work</h3>
+            <p>Adds tools that change things: write files, call any Foundry <code>/api/v2</code> endpoint, and run PowerShell, with approval prompts.</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="cell">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v6c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-6M4.5 11.5v6c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-6"/></svg>
+            <h3>Foundry built in</h3>
+            <p>Search and aggregate ontology objects, list action types and spaces, read dataset schemas, run Foundry SQL and call the REST API.</p>
+          </div>
+          <div class="cell">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <h3>Your local folder</h3>
+            <p>Pick a folder and the agent can list, read, search and write files there. File tools refuse any path outside it.</p>
+          </div>
+          <div class="cell">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>
+            <h3>Web search</h3>
+            <p>Turn on web search and page fetching when you want it. Search uses DuckDuckGo's HTML pages.</p>
+          </div>
+          <div class="cell">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+            <h3>Attach documents</h3>
+            <p>Add the text of .docx, .xlsx, .pptx, .pdf, .csv, .json, .md, .txt and source files up to 20 MB.</p>
+          </div>
+          <div class="cell">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>
+            <h3>Several instances</h3>
+            <p>Save more than one Foundry instance and switch between them. Sync shows only the models and ontologies your token can reach.</p>
+          </div>
+          <div class="cell">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6-6-6M12 19h8"/></svg>
+            <h3>Commands and context</h3>
+            <p>Slash commands like <code>/sql</code>, <code>/objects</code> and <code>/api</code>. A context gauge shows how full the conversation is and compacts older turns on click.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tools">
+      <div class="wrap">
+        <p class="kicker">Agent tools</p>
+        <h2>You decide what it can change.</h2>
+        <p class="section-lede"><strong>Confirm writes</strong> is on by default, so changing actions ask you first.</p>
+        <div class="tools">
+          <div class="toolset">
+            <h3>Read-only <span class="pill read">Plan + Agent</span></h3>
+            <p class="sub">Look things up without changing anything.</p>
+            <ul>
+              <li><code>workspace_list</code> <code>workspace_read</code> <code>workspace_search</code></li>
+              <li><code>foundry_whoami</code> <code>foundry_ontologies</code> <code>foundry_object_types</code></li>
+              <li><code>foundry_search_objects</code> <code>foundry_aggregate</code> <code>foundry_spaces</code></li>
+              <li><code>foundry_action_types</code> <code>foundry_dataset_schema</code> <code>foundry_sql</code> <code>foundry_rest_get</code></li>
+              <li><code>web_search</code> <code>web_fetch</code></li>
+            </ul>
+          </div>
+          <div class="toolset">
+            <h3>Can make changes <span class="pill write">Agent only</span></h3>
+            <p class="sub">Each one is gated by an approval dialog.</p>
+            <ul>
+              <li><code>workspace_write</code> creates or overwrites a file in your folder. Asks first when Confirm writes is on.</li>
+              <li><code>foundry_rest</code> calls any <code>/api/v2</code> endpoint with GET, POST, PUT, PATCH or DELETE. Changing calls ask first when Confirm writes is on.</li>
+              <li><code>run_powershell</code> runs a PowerShell 5.1 command. It always asks first and stops after 30 seconds.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout"><strong>Read every approval dialog.</strong> A PowerShell command runs with your full Windows permissions and isn't limited to the workspace folder.</div>
+      </div>
+    </section>
+
+    <section id="security">
+      <div class="wrap security">
+        <div>
+          <p class="kicker">Security model</p>
+          <h2>Your tokens stay on your machine.</h2>
+          <p class="section-lede">Mordor is a small PowerShell web server, the relay, that only listens on <code>127.0.0.1</code>, plus a plain HTML and JavaScript front end in a Microsoft Edge app window.</p>
+          <ul class="checks">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><strong>Encrypted with Windows DPAPI.</strong> Tokens are sealed for your Windows account on this PC. The front end only ever sees a masked hint.</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><strong>Local only.</strong> The relay binds to 127.0.0.1, and the launcher checks that the relay on that port belongs to your user.</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><strong>Websites can't drive it.</strong> API calls need an <code>X-Mordor-Client</code> header and a local origin.</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><strong>HTTPS to Foundry.</strong> Link-local and <code>0.0.0.0</code> targets are refused.</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><strong>No admin rights.</strong> Everything installs per user under <code>%LOCALAPPDATA%\Mordor</code>.</span></li>
+          </ul>
+          <p style="margin-top: 24px; color: var(--text-3); font-size: 14.5px;">Other programs running as your Windows user can still reach the relay and read the data folder, as with any local app. Chats and usage are stored unencrypted.</p>
+        </div>
+        <div class="diagram" aria-label="How Mordor connects: the Edge app window talks to the local relay, which talks to Foundry over HTTPS" role="img">
+          <div class="node pc">
+            <span class="tag">Your Windows PC</span>
+            <div class="node"><b>Edge app window</b>HTML + JS front end</div>
+            <div class="link">X-Mordor-Client · local origin only</div>
+            <div class="node"><b>Mordor relay</b>PowerShell 5.1 · 127.0.0.1:7788</div>
+            <div class="link">DPAPI-sealed tokens</div>
+            <div class="node"><b>%LOCALAPPDATA%\Mordor\data</b>profiles · settings · chats · usage</div>
+          </div>
+          <div class="link">HTTPS</div>
+          <div class="node"><b>Palantir Foundry</b>LLM gateway · ontology · /api/v2</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="wrap install">
+        <div>
+          <p class="kicker">Install</p>
+          <h2>Three steps to get started.</h2>
+          <p class="section-lede">Nothing to install beyond what Windows already ships with.</p>
+          <ol class="steps">
+            <li><strong>Download and extract</strong>Get the <a href="https://github.com/brandonjgeo/mordor/archive/refs/heads/main.zip">.zip</a> and extract the whole folder. A .bat won't run from inside an unextracted .zip.</li>
+            <li><strong>Run Install Mordor.bat</strong>It copies the app to <code>%LOCALAPPDATA%\Mordor</code>, adds Desktop and Start Menu shortcuts, and opens Mordor.</li>
+            <li><strong>Connect to Foundry</strong>Click the connection card, choose <em>+ Add Instance</em>, enter your Foundry URL and token, then <em>Test Connection</em> and <em>Save &amp; Connect</em>.</li>
+          </ol>
+        </div>
+        <div class="reqs">
+          <h3>You'll need</h3>
+          <ul>
+            <li>Windows 10 or 11 with the built-in Windows PowerShell 5.1</li>
+            <li>Microsoft Edge for the app window (otherwise it opens in your default browser)</li>
+            <li>A Palantir Foundry enrollment URL and a personal access token</li>
+            <li>Access to Foundry's LLM gateway or Language Model Service to chat with models</li>
+          </ul>
+          <div class="more">
+            <p><strong style="color: var(--text)">Update:</strong> run the installer again. Your tokens, settings and chats are kept.</p>
+            <p><strong style="color: var(--text)">Try it first:</strong> <code>Start Mordor.bat</code> runs it from the extracted folder without installing.</p>
+            <p><strong style="color: var(--text)">Uninstall:</strong> <code>Uninstall Mordor.bat</code> lets you keep or delete your data.</p>
+            <p style="margin: 14px 0 0;"><a href="https://github.com/brandonjgeo/mordor#install">Full install guide and troubleshooting →</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="final">
+      <div class="wrap">
+        <h2>Bring your Foundry models to your desktop.</h2>
+        <p class="section-lede">Free and open source under the Apache License 2.0.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="https://github.com/brandonjgeo/mordor/archive/refs/heads/main.zip">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1zM5 19a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H6a1 1 0 0 1-1-1z"/></svg>
+            Download for Windows
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/brandonjgeo/mordor#readme">Read the docs</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="22" height="22"> Mordor</a>
+      <span>v1.3.0 · Apache License 2.0</span>
+      <nav aria-label="Footer">
+        <a href="https://github.com/brandonjgeo/mordor">GitHub</a>
+        <a href="https://github.com/brandonjgeo/mordor/blob/main/LICENSE">License</a>
+        <a href="https://github.com/brandonjgeo/mordor/issues">Issues</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
