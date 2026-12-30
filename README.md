@@ -197,4 +197,4 @@ The front end talks to the relay over these local routes. All except `/api/healt
 
 ## License
 
-No license file is included yet, so all rights are reserved by the author by default.
+Mordor is licensed under the [Apache License 2.0](LICENSE). You may use, change and share it, including commercially, as long as you keep the license and copyright notices and mark files you changed. It comes with no warranty.
