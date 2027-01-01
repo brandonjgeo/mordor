@@ -1,5 +1,5 @@
 ====================================================================
-  MORDOR v1.2.0 - Palantir Foundry AI Workspace (Install Guide)
+  MORDOR v1.3.0 - Palantir Foundry AI Workspace (Install Guide)
 ====================================================================
 
 ZERO PREREQUISITES / NO ADMIN REQUIRED
