@@ -193,7 +193,6 @@ The front end talks to the relay over these local routes. All except `/api/healt
 - **PDF text extraction is basic.** It reads simple text from PDF content streams. Scanned PDFs and some fonts or encodings come out empty or garbled.
 - **The model list is a built-in catalog** that Sync checks against your gateway. New models need either a catalog update or the custom model field.
 - **Chats and usage are stored unencrypted.** Only tokens are DPAPI-sealed.
-- **Version labels differ.** The code reports 1.3.0, while `INSTALL GUIDE.txt` still says 1.2.0.
 
 ## License
 
